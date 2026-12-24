@@ -1,0 +1,10 @@
+# User config for math experiments using ONLY the hard subset
+# (filtered by pass@4 == 0 on the base Qwen3-8B; see filter_hard_train.py).
+# Inherits everything from user_math.yaml and overrides only the train_files path.
+
+defaults:
+  - user_math
+  - _self_
+
+data:
+  train_files: ["${vars.dir}/${vars.task}/train_hard.parquet"]

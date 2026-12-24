@@ -1,0 +1,17 @@
+# Rubric-SD specific config override
+# Inherits from user_math.yaml but reads *_with_rubrics.parquet
+# so the trainer can access the pre-generated rubric column.
+#
+# Usage (override on command line):
+#   ... --config-name user_math_rubric_sd ...
+# Or merge via Hydra:
+#   ... data.train_files='["${vars.dir}/${vars.task}/train_with_rubrics.parquet"]' \
+#       data.val_files='["${vars.dir}/${vars.task}/val_with_rubrics.parquet"]'
+
+defaults:
+  - user_math
+  - _self_
+
+data:
+  train_files: ["${vars.dir}/${vars.task}/train_with_rubrics.parquet"]
+  val_files: ["${vars.dir}/${vars.task}/val_with_rubrics.parquet"]

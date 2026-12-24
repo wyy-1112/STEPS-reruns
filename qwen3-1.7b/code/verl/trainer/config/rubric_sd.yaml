@@ -1,0 +1,69 @@
+# RubricSD config: Rubric-Conditioned Self-Distillation
+# This extends the SDPO config with rubric-specific settings.
+# After rsync completes, copy this to verl/trainer/config/rubric_sd.yaml
+
+defaults:
+  - ppo_trainer
+  - user_math_rubric_sd
+  - _self_
+
+# MAX_PROMPT_LENGTH=2048
+# MAX_RESPONSE_LENGTH=8192
+# MAX_RUBRIC_LENGTH=2048  (rubric is shorter than full feedback)
+# TEMPLATE_LENGTH=512
+# MAX_MODEL_LEN = TEMPLATE_LENGTH + MAX_PROMPT_LENGTH + MAX_RUBRIC_LENGTH + MAX_RESPONSE_LENGTH
+max_model_len: 18944
+
+actor_rollout_ref:
+  actor:
+    ppo_mini_batch_size: 32
+    policy_loss:
+      loss_mode: sdpo
+    self_distillation:
+      max_reprompt_len: 10240
+      is_clip: 2.0
+
+      # === RubricSD-specific settings ===
+      # Rubric mode: "query_specific" | "generic" | "free_form_critique" | "solution" (OPSD)
+      rubric_mode: query_specific
+
+      # Whether to use pre-generated rubrics from parquet (Phase 0)
+      use_pregenerated_rubrics: True
+
+      # Whether to generate rubrics online via API (Phase 1)
+      use_online_rubric_generation: False
+
+      # Rubric API settings (only used if use_online_rubric_generation=True)
+      rubric_api_url: ${oc.env:RUBRIC_API_URL,"http://127.0.0.1:8000/v1"}
+      rubric_api_key: ${oc.env:RUBRIC_API_KEY,""}
+      rubric_model: "qwen3.5-plus"
+      rubric_max_concurrent: 8
+
+      # Reprompt template for rubric-conditioned teacher
+      reprompt_template: |-
+        {prompt}
+
+        The following diagnostic rubric highlights key verification points and common pitfalls for this problem. Use it to guide your reasoning, but you must solve the problem independently.
+
+        {rubric}
+
+        Carefully solve the problem, paying attention to the diagnostic points above.
+
+    optim:
+      lr: 1e-5
+  rollout:
+    n: 8
+    calculate_log_probs: True
+
+algorithm:
+  adv_estimator: grpo
+  norm_adv_by_std_in_grpo: False
+  rollout_correction:
+    rollout_is: token
+    rollout_is_threshold: 2.0
+
+data:
+  train_batch_size: 32
+
+trainer:
+  val_before_train: False
