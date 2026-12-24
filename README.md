@@ -13,7 +13,7 @@ The combined Figure 4 is saved as `figure4_training_dynamics.pdf`. Figures 1 and
 
 | Directory | Contents |
 |---|---|
-| [Qwen3-1.7B](qwen3-1.7b/) | Training code, four configurations, CSV exports, GRPO and RLSD metric logs, and plots for Figure 4(c,d) |
+| [Qwen3-1.7B](qwen3-1.7b/) | Training code, four configurations, CSV exports, metric logs, and plots for Figure 4(c,d) |
 | [Qwen3-8B](qwen3-8b/) | Aggregate CSV exports and plotting code for Figures 1, 4(a,b) and 8 |
 
 Rerun validation uses 128 fixed OpenThoughts Math problems with 16 samples per problem. The figure scripts read earlier curves separately from digitized vector paths. Each model directory documents the sources and coverage. This release covers the curve reruns. The benchmark tables use the original checkpoints.
