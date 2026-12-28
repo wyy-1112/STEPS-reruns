@@ -6,9 +6,15 @@ From this directory, follow the [plotting guide](plotting/) or run the data chec
 python3 plotting/plot_figure4_cd.py --check-logs --check-only
 ```
 
-All four runs have [CSV exports](csv/). The [per-step metric logs](logs/) cover GRPO and RLSD.
+Figure 4(c,d) uses the [CSV exports](csv/) for all four reruns. We also provide the corresponding per-step logs for [GRPO](logs/grpo/metrics.jsonl) and [RLSD](logs/rlsd/metrics.jsonl).
 
-**Additional FKL rerun.** We provide the [training log](logs/fkl-additional/metrics.jsonl) from an additional 300-step Qwen3-1.7B FKL run. A separate asynchronous worker evaluated the model every five steps. The original Figure 4 uses the earlier CSV exports.
+**Additional reruns.** The [FKL training log](logs/fkl-additional/metrics.jsonl) and [RKL training log](logs/rkl-additional/metrics.jsonl) come from two additional 300-step runs with validation every five steps. A separate asynchronous worker evaluated the FKL run.
+
+## Interpreting the 1.7B reruns
+
+As noted in the Figure 4 caption in [arXiv v3](https://arxiv.org/abs/2605.10194v3), we used Qwen3-8B (thinking disabled) to annotate both variants because the `qwen3.5-plus` API was no longer available. FKL reached a higher peak validation mean@16 than RKL in both sets of reruns. One possible explanation is that the smaller annotator located error spans less accurately, which could have weakened RKL relative to FKL. These runs do not isolate the effect of the annotator.
+
+In both sets of reruns, STEPS-FKL and STEPS-RKL each outperformed GRPO and RLSD on raw validation mean@16 at all 52 checks after distillation ended (steps 45–300). Both variants stayed above GRPO's 300-step peak from step 60 onward in Figure 4(c) and from step 85 onward in the additional runs. These results support the observations in §5.2 on training stability, training-step efficiency, and sustained gains after distillation.
 
 ## Run training
 
